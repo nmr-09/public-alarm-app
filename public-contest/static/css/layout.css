@@ -1,0 +1,107 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.app-header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 10px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px #0002;
+}
+.app-header-inner {
+  max-width: 720px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-header-user,
+.app-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.app-header-user {
+  flex-wrap: wrap;
+}
+.app-header-nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.app-header a {
+  color: inherit;
+  text-decoration: none;
+}
+.app-header a:hover {
+  text-decoration: underline;
+}
+.app-header button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+@media (max-width: 480px) {
+  .app-header {
+    padding: 10px 12px;
+  }
+  .app-header-inner {
+    justify-content: center;
+    gap: 8px;
+  }
+  .app-header-user {
+    width: 100%;
+    justify-content: center;
+  }
+  .app-header-nav {
+    justify-content: center;
+    gap: 8px 12px;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100dvh;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background-color: var(--bg, #f3f6fb);
+  color: var(--text-main, #212b36);
+}
+
+.app-header {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.app-content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 14px 14px;
+}
+
+@media (max-width: 360px) {
+  .app-content {
+    padding-inline: 10px;
+  }
+}

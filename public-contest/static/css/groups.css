@@ -1,0 +1,241 @@
+:root {
+    --primary: #4a73d6;
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-soft: #f7f9fd;
+    --text-main: #212b36;
+    --text-sub: #5d6c82;
+    --border-color: #d9e2ec;
+    --shadow: rgba(18, 49, 91, 0.08);
+    --danger: #e84a4a;
+}
+
+html.dark-mode {
+    --bg: #11151c;
+    --surface: #171d26;
+    --surface-soft: #1e2430;
+    --text-main: #f2f4f8;
+    --text-sub: #9aa3b2;
+    --border-color: #2f3847;
+    --shadow: rgba(0, 0, 0, 0.5);
+}
+
+.groups-page {
+    padding-bottom: 40px;
+    color: var(--text-main);
+}
+
+.groups-page .panel {
+    margin-bottom: 16px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px var(--shadow);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.groups-page h2 {
+    margin: 0 0 16px;
+    color: var(--text-main);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.groups-page .create-form {
+    display: flex;
+    gap: 10px;
+}
+
+.groups-page input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--surface-soft);
+    color: var(--text-main);
+    font: inherit;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.groups-page input::placeholder {
+    color: var(--text-sub);
+}
+
+.groups-page input:focus-visible,
+.groups-page button:focus-visible {
+    outline: 2px solid rgba(74, 115, 210, 0.55);
+    outline-offset: 2px;
+}
+
+.groups-page input:focus {
+    border-color: var(--primary);
+}
+
+.groups-page button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.groups-page button:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.groups-page button:active {
+    transform: scale(0.98);
+}
+
+.groups-page button.leave {
+    background: var(--danger);
+}
+
+.groups-page button.secondary {
+    background: var(--surface-soft);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.groups-page .group-list,
+.groups-page .member-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.groups-page .group-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.groups-page .group-details {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.groups-page .group-name {
+    overflow-wrap: anywhere;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.groups-page .members-section {
+    width: 100%;
+}
+
+.groups-page .member-list {
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.groups-page .member-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+.groups-page .member-item > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.groups-page .member-item form,
+.groups-page .group-item > form,
+.groups-page .group-details > form {
+    margin: 0;
+}
+
+.groups-page .member-item button {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+.groups-page .owner-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(74, 115, 214, 0.14);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.groups-page .invite-code-label {
+    color: var(--text-sub);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.groups-page .invite-code {
+    max-width: 100%;
+    padding: 8px 11px;
+    border: 1px dashed var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+}
+
+.groups-page .flash {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(214, 69, 69, 0.2);
+    border-radius: 14px;
+    background: rgba(214, 69, 69, 0.08);
+    color: var(--danger);
+}
+
+.groups-page .muted {
+    margin: 0;
+    color: var(--text-sub);
+}
+
+@media (max-width: 520px) {
+    .groups-page .panel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .groups-page .create-form,
+    .groups-page .group-item {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .groups-page .group-item > form button {
+        width: 100%;
+    }
+
+    .groups-page .member-item {
+        align-items: flex-start;
+    }
+}

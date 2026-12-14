@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% from "_theme_toggle.html" import theme_toggle %}
+{% block body_class %}dashboard auth-page{% endblock %}
+{% block head %}
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content_layout %}
+    <div class="dashboard-shell auth-shell">
+        <header class="auth-header">
+            <a class="auth-brand" href="{{ url_for('login') }}">黒歴史アラーム</a>
+            {{ theme_toggle('auth-icon-button') }}
+        </header>
+        <main class="auth-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

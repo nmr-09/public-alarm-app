@@ -1,0 +1,87 @@
+{% extends "dashboard.html" %}
+{% from "_icons.html" import icon %}
+{% set active_tab = 'groups' %}
+{% block title %}LINE通知先 - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <h1 class="page-title">LINE通知先</h1>
+    {% for message in get_flashed_messages() %}
+        <p class="notice soft-panel" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <section class="settings-panel outline-panel" aria-labelledby="line-add-title">
+        <h2 class="icon-heading soft-panel" id="line-add-title">{{ icon('link') }} 通知先を登録</h2>
+        <div class="setting-item editor-form inline-editor line-panel-body">
+            <p class="muted">起床に失敗すると、登録したLINEグループに架空の黒歴史を投稿します。</p>
+            <ol class="line-setup-steps">
+                <li><a href="{{ url_for('settings') }}#line-settings">設定で個人LINEを連携</a></li>
+                <li>通知先のLINEグループに公式アカウントを招待</li>
+                <li>コードを発行し、連携したLINEからグループへ送信</li>
+            </ol>
+            <form method="post" action="{{ url_for('destination_code') }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button class="btn btn-main full-width" type="submit">通知先登録コードを発行</button>
+            </form>
+            {% if code %}
+                <div class="soft-panel line-registration-code" role="status">
+                    <p>10分以内にグループへ送信してください</p>
+                    <code>通知先登録 {{ code }}</code>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="settings-panel outline-panel" aria-labelledby="line-groups-title">
+        <h2 class="icon-heading soft-panel" id="line-groups-title">{{ icon('groups') }} 登録したグループ</h2>
+        {% for binding, destination in rows %}
+            {% if binding.enabled and destination.active %}
+                <details class="setting-item">
+                    <summary class="setting-row">
+                        <span class="line-icon" aria-hidden="true">LINE</span>
+                        <span class="line-row-label">{{ destination.name }}</span>
+                        <span class="pill status-good">投稿有効</span>{{ icon('next') }}
+                    </summary>
+                    <form class="editor-form inline-editor" method="post" action="{{ url_for('edit_destination', binding_id=binding.id, action='unlink') }}">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <button class="btn btn-sub" type="submit">自分の通知連携を解除</button>
+                    </form>
+                </details>
+            {% else %}
+                <div class="setting-item setting-row">
+                    <span class="line-icon" aria-hidden="true">LINE</span>
+                    <span class="line-row-label">{{ destination.name }}<small>投稿を再開するにはコードを再発行してください</small></span>
+                    <span class="pill count-pill">停止中</span>
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="setting-item inline-editor muted line-panel-body">通知先は未登録です。アラームと起床記録は利用できます。</p>
+        {% endfor %}
+    </section>
+
+    <section class="settings-panel outline-panel" aria-labelledby="line-history-title">
+        <h2 class="icon-heading soft-panel" id="line-history-title">{{ icon('bell') }} 最近の通知</h2>
+        {% if deliveries %}
+            {% set stages = {'pending': '送信待ち', 'accepted': 'LINE受付済み', 'failed': '送信失敗', 'cancelled': '送信中止'} %}
+            {% set status_styles = {'accepted': 'status-good', 'failed': 'status-bad'} %}
+            {% set reasons = {
+                'retry_limit': '再試行の上限に達しました。',
+                'missing_configuration_or_account': '送信設定またはLINE連携を確認してください。',
+                'membership_unavailable': 'LINEグループへの参加を確認できませんでした。',
+                'connection': '通信に失敗しました。'
+            } %}
+            <ul class="line-history-list">
+                {% for delivery in deliveries %}
+                    <li class="setting-item setting-row">
+                        <span class="line-row-label">通知 #{{ delivery.id }}
+                            {% if delivery.error and (delivery.state != 'cancelled' or delivery.error == 'membership_unavailable') %}
+                                <small>{{ reasons.get(delivery.error, 'LINEグループへの参加を確認できませんでした。' if delivery.error.startswith('membership_http_') else 'LINEに送信できませんでした。') }}</small>
+                            {% endif %}
+                        </span>
+                        <span class="pill {{ status_styles.get(delivery.state, 'count-pill') }}">{{ stages.get(delivery.state, '状態不明') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="setting-item inline-editor muted line-panel-body">通知はまだありません。</p>
+        {% endif %}
+    </section>
+{% endblock %}

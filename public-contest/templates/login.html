@@ -1,0 +1,25 @@
+{% extends "auth.html" %}
+{% from "_icons.html" import icon %}
+{% from "_auth_fields.html" import credentials, messages with context %}
+{% block title %}ログイン - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <section class="soft-panel auth-welcome" aria-labelledby="login-title">
+        <img src="{{ url_for('static', filename='images/nidoneeru.png') }}" alt="ニドネール" width="178" height="178">
+        <h1 id="login-title">おかえりなさい</h1>
+    </section>
+
+    {{ messages() }}
+    <form method="post" class="auth-form auth-login-form">
+        <div class="editor-form auth-login-fields">
+            {{ credentials(false) }}
+        </div>
+        <button type="submit" class="btn btn-main full-width">{{ icon('login') }} ログイン</button>
+    </form>
+
+    <p class="auth-return"><a href="{{ url_for('line_recovery') }}">LINEでアカウントを復旧</a></p>
+
+    <div class="outline-panel auth-login-footer">
+        <p>はじめての方</p>
+        <a href="{{ url_for('signup') }}">新規アカウントを作成</a>
+    </div>
+{% endblock %}

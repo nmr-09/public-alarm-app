@@ -1,0 +1,70 @@
+{% extends "auth.html" %}
+{% from "_icons.html" import icon %}
+{% from "_auth_fields.html" import credentials, messages with context %}
+{% block title %}新規アカウント作成 - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <div class="auth-signup-heading">
+        <img src="{{ url_for('static', filename='images/nidoneeru.png') }}" alt="" width="53" height="53">
+        <h1>新規アカウント作成</h1>
+    </div>
+    {{ messages() }}
+    <form method="post" class="auth-form">
+        <section class="auth-panel outline-panel" aria-labelledby="auth-account-title">
+            <h2 class="icon-heading" id="auth-account-title">{{ icon('person') }} アカウント情報</h2>
+            <div class="editor-form auth-panel-body">
+                {{ credentials(true) }}
+            </div>
+        </section>
+
+        <section class="auth-panel outline-panel" aria-labelledby="auth-profile-title">
+            <h2 class="icon-heading" id="auth-profile-title">{{ icon('profile') }} プロフィール</h2>
+            <div class="editor-form auth-panel-body">
+                <div class="auth-field">
+                    <label for="age">年齢</label>
+                    <input id="age" type="text" name="age" placeholder="例：20代" required>
+                </div>
+                <div class="auth-field">
+                    <label for="occupation">職業</label>
+                    <input id="occupation" type="text" name="occupation" placeholder="例：会社員" autocomplete="organization-title" required>
+                </div>
+                <div class="auth-field">
+                    <label for="gender">性別</label>
+                    <select id="gender" name="gender" required>
+                        <option value="" disabled selected>選択してください</option>
+                        <option value="男性">男性</option>
+                        <option value="女性">女性</option>
+                        <option value="回答しない">回答しない</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <div class="auth-setting outline-panel">
+            <label for="grace-period">{{ icon('alarm') }} 起床確認の猶予</label>
+            <select id="grace-period" name="grace_period" required>
+                <option value="1">1分</option>
+                <option value="3" selected>3分</option>
+                <option value="5">5分</option>
+                <option value="10">10分</option>
+            </select>
+        </div>
+
+        <details class="outline-panel auth-connections">
+            <summary class="auth-setting">{{ icon('link') }} <span>LINE・MacroDroidの連携</span>{{ icon('next') }}</summary>
+            <div class="editor-form auth-panel-body">
+                <p class="muted">寝坊通知を利用するには、登録後にLINE公式アカウントを友だち追加し、設定画面で連携してください。</p>
+                {% if config.get('LINE_ADD_FRIEND_URL') %}
+                    <a href="{{ config['LINE_ADD_FRIEND_URL'] }}" target="_blank" rel="noopener noreferrer">LINE公式アカウントを追加</a>
+                {% endif %}
+                <div class="auth-field">
+                    <label for="macrodroid-url">MacroDroid Webhook URL（任意）</label>
+                    <input id="macrodroid-url" type="url" name="macrodroid_webhook_url" autocomplete="off">
+                    <p class="muted">設定画面から後で登録できます。</p>
+                </div>
+            </div>
+        </details>
+
+        <button type="submit" class="btn btn-main full-width">{{ icon('person-add') }} 登録してはじめる</button>
+    </form>
+    <p class="auth-return"><a href="{{ url_for('login') }}">ログイン画面へ</a></p>
+{% endblock %}

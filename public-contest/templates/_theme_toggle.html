@@ -1,0 +1,7 @@
+{% from "_icons.html" import icon %}
+{% macro theme_toggle(button_class) %}
+    <button id="theme-toggle-btn" class="{{ button_class }}" type="button" aria-label="テーマ切替" data-theme-icons>
+        <span class="theme-moon">{{ icon('moon') }}</span>
+        <span class="theme-sun">{{ icon('sun') }}</span>
+    </button>
+{% endmacro %}

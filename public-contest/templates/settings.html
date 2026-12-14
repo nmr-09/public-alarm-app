@@ -1,0 +1,100 @@
+{% extends "dashboard.html" %}
+{% from "_icons.html" import icon %}
+{% from "_theme_toggle.html" import theme_toggle %}
+{% set active_tab = 'settings' %}
+{% block title %}設定 - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <h1 class="page-title">設定</h1>
+    <section class="settings-panel outline-panel" aria-labelledby="rhythm-title">
+        <h2 class="icon-heading soft-panel" id="rhythm-title">{{ icon('moon') }} 生活リズム</h2>
+        <div class="setting-row bedtime-row">
+            <button type="button" class="setting-trigger" id="bedtime-time-picker-btn" aria-label="就寝時刻を設定">
+                {{ icon('bell') }} <span>就寝リマインダー<small id="bedtime-time-display">{{ user.bedtime_time or '未設定' }}</small></span>
+            </button>
+            <button type="button" class="switch" id="bedtime-toggle-btn" role="switch" aria-checked="{{ 'true' if user.is_bedtime_active else 'false' }}" aria-label="就寝リマインダー"></button>
+        </div>
+        <p id="bedtime-control-error" class="setting-message muted" role="status" hidden></p>
+        <details class="setting-item">
+            <summary class="setting-row">{{ icon('clock') }} <span>起床確認の猶予<small>{{ user.grace_period }}分</small></span>{{ icon('next') }}</summary>
+            <form class="editor-form inline-editor" method="POST">
+                <label for="grace-period">猶予時間</label>
+                <select id="grace-period" name="grace_period">
+                    {% for minutes in (1, 3, 5, 10) %}<option value="{{ minutes }}"{% if user.grace_period == minutes %} selected{% endif %}>{{ minutes }}分</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-main">保存</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="settings-panel outline-panel" aria-labelledby="notifications-title">
+        <h2 class="icon-heading soft-panel" id="notifications-title">{{ icon('bell') }} 通知・連携</h2>
+        <details class="setting-item">
+            <summary class="setting-row">{{ icon('phone') }} <span>スマホのアラーム /<br>MacroDroid</span>
+                <span class="pill {{ 'status-good' if user.macrodroid_webhook_url else 'count-pill' }}">{{ '設定済み' if user.macrodroid_webhook_url else '未設定' }}</span>{{ icon('next') }}
+            </summary>
+            <form class="editor-form inline-editor" method="POST">
+                <label for="macrodroid-url">MacroDroid Webhook URL</label>
+                <input type="url" id="macrodroid-url" name="macrodroid_webhook_url" value="{{ user.macrodroid_webhook_url or '' }}">
+                <a href="{{ url_for('static', filename='downloads/AI_Alarm_Pro_Trigger.macro') }}" download>マクロをダウンロード</a>
+                <button type="submit" class="btn btn-main">保存</button>
+            </form>
+        </details>
+        <details class="setting-item">
+            <summary class="setting-row">{{ icon('bell') }} <span>二度寝確認の通知<small id="push-summary">{{ 'プッシュ通知 登録済み' if push_registered else 'プッシュ通知 未登録' }}</small></span>{{ icon('next') }}</summary>
+            <div class="editor-form inline-editor">
+                <button id="push-subscribe-btn" type="button" class="btn btn-main">プッシュ通知を有効にする</button>
+                <p id="push-status" role="status"></p>
+            </div>
+        </details>
+        {% set line_messages = get_flashed_messages() %}
+        {% set line_linked = line_account and line_account.line_user_id %}
+        <details class="setting-item" id="line-settings"{% if line_messages %} open{% endif %}>
+            <summary class="setting-row"><span class="line-icon" aria-hidden="true">LINE</span> <span>LINE 連携</span>
+                <span class="pill {{ 'status-good' if line_linked else 'count-pill' }}">{{ '連携済み' if line_linked else '未連携' }}</span>{{ icon('next') }}
+            </summary>
+            <div class="editor-form inline-editor">
+                {% if config.get('LINE_ADD_FRIEND_URL') %}
+                    <a href="{{ config['LINE_ADD_FRIEND_URL'] }}" target="_blank" rel="noopener noreferrer">LINE公式アカウントを追加</a>
+                {% endif %}
+                <form action="{{ url_for('create_line_link_code') }}" method="POST">
+                    <button type="submit" class="btn btn-main">連携コードを発行</button>
+                </form>
+                {% for message in line_messages %}<p class="notice soft-panel" role="status">{{ message }}</p>{% endfor %}
+            </div>
+        </details>
+    </section>
+
+    <section class="settings-panel outline-panel" aria-labelledby="account-title">
+        <h2 class="icon-heading soft-panel" id="account-title">{{ icon('person') }} アカウント</h2>
+        <details class="setting-item">
+            <summary class="setting-row">{{ icon('person') }} <span>プロフィール</span>{{ icon('next') }}</summary>
+            <form class="editor-form inline-editor" method="POST">
+                <p class="muted">{{ user.username }}</p>
+                <label for="profile-age">年齢</label>
+                <input id="profile-age" name="age" value="{{ user.age or '' }}" required>
+                <label for="profile-occupation">職業</label>
+                <input id="profile-occupation" name="occupation" value="{{ user.occupation or '' }}" required>
+                <label for="profile-gender">性別</label>
+                <select id="profile-gender" name="gender" required>
+                    {% for option in ('男性', '女性', '回答しない') %}<option{% if user.gender == option %} selected{% endif %}>{{ option }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-main">保存</button>
+            </form>
+        </details>
+        <details class="setting-item">
+            <summary class="setting-row">{{ icon('palette') }} <span>テーマ</span>{{ icon('next') }}</summary>
+            <div class="inline-editor">
+                {{ theme_toggle('btn btn-sub') }}
+            </div>
+        </details>
+        <a class="setting-item setting-row setting-link" href="{{ url_for('logout') }}">
+            {{ icon('logout') }} <span>ログアウト</span>{{ icon('next') }}
+        </a>
+    </section>
+    {% include "_time_picker.html" %}
+    <script>
+        window.bedtimeTime = {{ user.bedtime_time | tojson }};
+        window.isBedtimeActive = {{ user.is_bedtime_active | tojson }};
+    </script>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}

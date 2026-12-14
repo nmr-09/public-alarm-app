@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}黒歴史アラーム{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% block header %}
+    <header class="app-header">
+        <div class="app-header-inner">
+            <div class="app-header-user">
+                <a href="{{ url_for('index') if user else url_for('login') }}">⏰ 黒歴史アラーム</a>
+                {% if user %}<span>👤 {{ user.username }}</span>{% endif %}
+            </div>
+            <nav class="app-header-nav" aria-label="メインナビゲーション">
+                <button id="theme-toggle-btn" type="button" aria-label="テーマ切替">🌙</button>
+                {% if user %}
+                    <a href="{{ url_for('index') }}">ホーム</a>
+                    <a href="{{ url_for('settings') }}">⚙️ 設定</a>
+                    <a href="{{ url_for('groups') }}">👥 LINE通知先</a>
+                    <a href="{{ url_for('logout') }}">ログアウト</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">ログイン</a>
+                    <a href="{{ url_for('signup') }}">新規登録</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% endblock %}
+    {% block content_layout %}
+    <main class="app-content">
+        {% block content %}{% endblock %}
+    </main>
+    {% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

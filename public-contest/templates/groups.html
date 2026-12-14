@@ -1,0 +1,81 @@
+{% extends "dashboard.html" %}
+{% from "_icons.html" import icon %}
+{% set active_tab = 'groups' %}
+{% block title %}グループ - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <h1 class="page-title group-page-title">グループ</h1>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice soft-panel" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% for group in user.groups %}
+        <section class="group-card outline-panel" aria-labelledby="group-{{ group.id }}">
+            <div class="group-heading">
+                <h2 class="icon-heading" id="group-{{ group.id }}">{{ icon('groups') }} <span>{{ group.name }}</span></h2>
+                <span class="pill count-pill">{{ group.users | length }}人</span>
+            </div>
+            <ul class="group-members">
+                {% for member in group.users | sort(attribute='username') %}
+                    <li><span class="member-avatar">{{ icon('person') }}</span><span>{{ member.username }}</span></li>
+                {% endfor %}
+            </ul>
+            <details class="group-management">
+                <summary>グループの詳細</summary>
+                <div class="editor-form">
+                    {% if group.owner_id == user.id %}
+                        {% if group.invite_code %}
+                            <p>招待コード <code class="invite-code">{{ group.invite_code }}</code></p>
+                        {% endif %}
+                        <form action="{{ url_for('rotate_group_invite_code', group_id=group.id) }}" method="POST">
+                            <button class="btn btn-sub" type="submit">コードを再発行</button>
+                        </form>
+                        {% for member in group.users | sort(attribute='username') if member.id != user.id %}
+                            <form class="member-action" action="{{ url_for('remove_group_member', group_id=group.id, member_id=member.id) }}" method="POST" onsubmit="return confirm('このメンバーをグループから退出させますか？');">
+                                <span>{{ member.username }}</span>
+                                <button class="text-button" type="submit">退出させる</button>
+                            </form>
+                        {% endfor %}
+                    {% endif %}
+                    <form action="{{ url_for('leave_group', group_id=group.id) }}" method="POST" onsubmit="return confirm('このグループから退出しますか？');">
+                        <button class="text-button" type="submit">グループを退出</button>
+                    </form>
+                </div>
+            </details>
+        </section>
+    {% else %}
+        <p class="notice outline-panel">参加中のグループはありません。</p>
+    {% endfor %}
+
+    <section class="group-notifications outline-panel" aria-labelledby="group-notifications-title">
+        <h2 class="icon-heading" id="group-notifications-title">{{ icon('bell') }} グループ通知</h2>
+        <form class="notification-switch" action="{{ url_for('toggle_line') }}" method="POST">
+            <span id="line-notification-label">LINEで寝坊通知を受け取る</span>
+            <button class="switch" type="submit" role="switch" aria-checked="{{ 'true' if user.send_line_enabled else 'false' }}" aria-labelledby="line-notification-label"></button>
+        </form>
+        <div class="line-state">
+            <span class="line-icon" aria-hidden="true">LINE</span>
+            {% if line_linked %}<span class="pill status-good">連携済み</span>
+            {% else %}<a href="{{ url_for('settings') }}#line-settings">LINEを連携する</a>{% endif %}
+        </div>
+    </section>
+
+    <div class="group-actions">
+        <details>
+            <summary class="btn btn-sub full-width">{{ icon('person-add') }} 招待コードで参加</summary>
+            <form class="editor-form inline-editor outline-panel" action="{{ url_for('join_group') }}" method="POST">
+                <label for="invite-code">招待コード</label>
+                <input type="text" id="invite-code" name="invite_code" maxlength="32" required autocomplete="off">
+                <button class="btn btn-main" type="submit">参加</button>
+            </form>
+        </details>
+        <details>
+            <summary class="btn btn-main full-width">{{ icon('person-add') }} グループを作成</summary>
+            <form class="editor-form inline-editor outline-panel" action="{{ url_for('create_group') }}" method="POST">
+                <label for="group-name">グループ名</label>
+                <input type="text" id="group-name" name="name" maxlength="100" required>
+                <button class="btn btn-main" type="submit">作成</button>
+            </form>
+        </details>
+    </div>
+{% endblock %}

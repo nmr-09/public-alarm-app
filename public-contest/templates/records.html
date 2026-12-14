@@ -1,0 +1,72 @@
+{% extends "dashboard.html" %}
+{% from "_icons.html" import icon %}
+{% set active_tab = 'records' %}
+{% block title %}記録・育成 - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <h1 class="page-title">記録・育成</h1>
+    <section class="growth-card soft-panel" aria-label="ニドネールの成長">
+        <img src="{{ growth.image }}" alt="{{ growth.name }}" width="148" height="148">
+        <h2>ニドネール Lv.{{ growth.level }}</h2>
+        <div class="growth-meter">
+            <progress max="100" value="{{ growth.experience }}" aria-label="次のレベルまでの経験値"></progress>
+            <span>{{ growth.experience }} / 100 EXP</span>
+        </div>
+        <p>{% if growth.next_evolution_level %}次の進化は Lv.{{ growth.next_evolution_level }}{% else %}最終進化に到達！{% endif %}</p>
+    </section>
+    <section class="wake-streak soft-panel" aria-labelledby="wake-streak-title">
+        <h2 id="wake-streak-title">起床の連続記録</h2>
+        <dl class="streak-stats">
+            <div class="streak-current">
+                <dt>現在</dt>
+                <dd><strong>{{ streak.current }}</strong>日連続</dd>
+            </div>
+            <div>
+                <dt>最長記録</dt>
+                <dd><strong>{{ streak.longest }}</strong>日連続</dd>
+            </div>
+        </dl>
+        <p class="streak-today">{% if streak.today_result == 'success' %}今日は起床確認完了{% elif streak.today_result == 'failure' %}今日は起床確認の期限切れ{% else %}今日は未確認{% if streak.current %} · 昨日までの記録{% endif %}{% endif %}</p>
+
+        <h3 class="recent-wake-title" id="recent-wake-title">直近7日</h3>
+        <ol class="recent-wake-days" aria-labelledby="recent-wake-title">
+            {% for item in streak.recent_days %}
+                {% set label = '成功' if item.result == 'success' else '失敗' if item.result == 'failure' else '未確認' if item.today else '記録なし' %}
+                <li>
+                    <time datetime="{{ item.date }}"{% if item.today %} aria-current="date"{% endif %}>
+                        <span>{{ item.weekday }}</span>{{ item.label }}
+                    </time>
+                    <span class="recent-wake-result{% if item.in_streak %} recent-wake-streak{% endif %}">
+                        <span class="result-mark {{ item.result or 'no-result' }}" role="img" aria-label="{{ label }}">{{ '✓' if item.result == 'success' else '×' if item.result == 'failure' else '·' }}</span>
+                    </span>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+    <section class="calendar-card outline-panel" aria-labelledby="calendar-title">
+        <h2 class="icon-heading" id="calendar-title">{{ icon('calendar') }} 今月の起床記録</h2>
+        <table class="calendar">
+            <caption>{{ month_label }}</caption>
+            <thead><tr>{% for day in '月火水木金土日' %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for week in days | batch(7) %}
+                <tr>
+                    {% for item in week %}
+                    <td{% if item and item.future %} class="future-day"{% endif %}>
+                        {% if item %}
+                            {{ item.day }}
+                            {% if item.result %}
+                                <span class="result-mark {{ item.result }}" role="img" aria-label="{{ '成功' if item.result == 'success' else '失敗' }}">{{ '✓' if item.result == 'success' else '×' }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span aria-hidden="true">–</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="calendar-legend"><span><span class="result-mark success" aria-hidden="true">✓</span> 成功</span><span><span class="result-mark failure" aria-hidden="true">×</span> 失敗</span></p>
+    </section>
+    <p class="xp-note soft-panel">二度寝確認まで完了すると <strong>+10 EXP</strong></p>
+{% endblock %}

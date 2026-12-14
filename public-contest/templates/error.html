@@ -1,0 +1,13 @@
+{% extends "auth.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ error_title }} - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <div class="auth-signup-heading">
+        <img src="{{ url_for('static', filename='images/nidoneeru.png') }}" alt="" width="53" height="53">
+        <h1>{{ error_title }}</h1>
+    </div>
+    <div class="auth-form">
+        <p class="notice soft-panel">{{ message }}</p>
+        <a class="btn btn-main full-width" href="{{ url_for(back[0]) }}">{{ icon('home' if back[0] == 'index' else 'login') }} {{ back[1] }}</a>
+    </div>
+{% endblock %}

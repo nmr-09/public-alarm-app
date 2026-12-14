@@ -1,0 +1,22 @@
+{% from "_icons.html" import icon %}
+{% macro credentials(new_account) %}
+    <div class="auth-field">
+        <label for="username">{% if not new_account %}{{ icon('person') }} {% endif %}ユーザー名</label>
+        <input id="username" type="text" name="username" autocomplete="username" required>
+    </div>
+    <div class="auth-field">
+        <label for="password">{% if not new_account %}{{ icon('lock') }} {% endif %}パスワード{% if new_account %}（{{ password_length_label }}）{% endif %}</label>
+        <div class="auth-password">
+            <input id="password" type="password" name="password" autocomplete="{{ 'new-password' if new_account else 'current-password' }}"{% if new_account %} minlength="{{ password_min }}" maxlength="{{ password_max }}"{% endif %} required>
+            <button type="button" class="auth-icon-button" id="password-toggle" aria-label="パスワードを表示" aria-controls="password" hidden>
+                {{ icon('eye') }}
+            </button>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro messages() %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="auth-message {{ 'status-good' if category == 'success' else 'status-bad' }}" role="status">{{ message }}</p>
+    {% endfor %}
+{% endmacro %}

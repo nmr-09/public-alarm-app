@@ -1,0 +1,65 @@
+{% extends "auth.html" %}
+{% from "_icons.html" import icon %}
+{% from "_auth_fields.html" import messages with context %}
+{% block title %}LINEでアカウントを復旧 - 黒歴史アラーム{% endblock %}
+{% block content %}
+    <div class="auth-signup-heading">
+        <img src="{{ url_for('static', filename='images/nidoneeru.png') }}" alt="" width="53" height="53">
+        <h1>LINEでアカウントを復旧</h1>
+    </div>
+    {{ messages() }}
+
+    {% if recovered %}
+        <form method="post" class="auth-form">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <section class="auth-panel outline-panel" aria-labelledby="recovery-password-title">
+                <h2 class="icon-heading" id="recovery-password-title">{{ icon('lock') }} パスワードの再設定</h2>
+                <div class="editor-form auth-panel-body">
+                    <p class="auth-recovered-name">ユーザー名は <strong>{{ recovered.username }}</strong> です。</p>
+                    {% for field, label in [('password', '新しいパスワード（' ~ password_length_label ~ '）'), ('password_confirmation', '新しいパスワード（確認）')] %}
+                        <div class="auth-field">
+                            <label for="recovery-{{ field }}">{{ label }}</label>
+                            <div class="auth-password">
+                                <input id="recovery-{{ field }}" type="password" name="{{ field }}" required minlength="{{ password_min }}" maxlength="{{ password_max }}" autocomplete="new-password">
+                                <button type="button" class="auth-icon-button" aria-label="パスワードを表示" aria-controls="recovery-{{ field }}" hidden>{{ icon('eye') }}</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+            <button type="submit" class="btn btn-main full-width" name="action" value="reset">パスワードを再設定</button>
+        </form>
+    {% else %}
+        <div class="auth-form">
+            <section class="auth-panel outline-panel" aria-labelledby="recovery-line-title">
+                <h2 class="icon-heading" id="recovery-line-title">{{ icon('link') }} 連携済みLINEで本人確認</h2>
+                {% if recovery %}
+                    <form method="post" class="editor-form auth-panel-body">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        {% if code %}
+                            <p>発行から10分以内に、アプリのLINE公式アカウントとの1対1トークへ次のメッセージを送ってください。</p>
+                            <p class="soft-panel auth-recovery-code"><code>復旧 {{ code }}</code></p>
+                        {% elif recovery.state == 'issued' %}
+                            <p>発行したコードが手元にない場合は、再発行してください。</p>
+                        {% endif %}
+                        <p class="muted">自分で発行したコードだけを送ってください。LINEから届いた確認コードはこの画面だけに入力し、他人に渡さないでください。</p>
+                        <div class="auth-field">
+                            <label for="recovery-confirmation">LINEから届いた確認コード</label>
+                            <input id="recovery-confirmation" name="confirmation" maxlength="32" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" required>
+                        </div>
+                        <button type="submit" class="btn btn-main full-width" name="action" value="confirm">確認する</button>
+                    </form>
+                {% else %}
+                    <div class="auth-panel-body">
+                        <p>事前に連携した個人LINEを使います。ユーザー名が分からなくても復旧できます。</p>
+                    </div>
+                {% endif %}
+            </section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button type="submit" class="btn full-width {{ 'btn-sub' if recovery else 'btn-main' }}" name="action" value="start">{{ '復旧コードを再発行' if recovery else '復旧コードを発行' }}</button>
+            </form>
+        </div>
+    {% endif %}
+    <p class="auth-return"><a href="{{ url_for('login') }}">ログイン画面へ戻る</a></p>
+{% endblock %}

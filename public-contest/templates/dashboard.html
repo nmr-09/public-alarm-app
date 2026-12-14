@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% from "_icons.html" import icon %}
+{% block body_class %}dashboard{% endblock %}
+{% block head %}
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content_layout %}
+    <div class="dashboard-shell">
+        <main class="dashboard-content">
+            {% block content %}{% endblock %}
+        </main>
+        <nav class="dashboard-nav" aria-label="メインナビゲーション">
+            {% for endpoint, symbol, label in [('index', 'home', 'ホーム'), ('records', 'records', '記録'), ('groups', 'groups', 'LINE通知先'), ('settings', 'settings', '設定')] %}
+                <a href="{{ url_for(endpoint) }}"{% if endpoint == active_tab %} aria-current="page"{% endif %}>
+                    {{ icon(symbol) }}<span>{{ label }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+    </div>
+{% endblock %}

@@ -1,0 +1,76 @@
+/* Login and registration use the same palette and form controls as Settings. */
+.auth-shell { --shell-width: 440px; }
+.auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 19px 6px;
+}
+.auth-header .auth-brand {
+    color: var(--ink);
+    font-size: clamp(1.25rem, 6vw, 1.6rem);
+    font-weight: 850;
+    text-decoration: none;
+}
+.auth-icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: var(--ink);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+}
+.auth-icon-button:hover { background: var(--tint); }
+.auth-icon-button > span { line-height: 1; }
+.auth-content { padding: 12px 16px 24px; min-width: 0; }
+.auth-welcome { padding: 17px 14px 22px; text-align: center; }
+.auth-welcome img, .auth-signup-heading img { object-fit: contain; }
+.auth-welcome img { display: block; margin: 0 auto 7px; max-width: 100%; }
+.auth-content .auth-welcome h1 { font-size: clamp(1.55rem, 7vw, 2.05rem); font-weight: 850; }
+.auth-form { display: grid; gap: 12px; }
+.auth-content .auth-login-form { margin-top: 18px; gap: 19px; }
+.auth-login-fields { padding-inline: 4px; gap: 16px; }
+.auth-field { display: grid; gap: 4px; min-width: 0; }
+.auth-login-fields label { font-size: 1rem; }
+.auth-login-fields label .ui-icon { width: 20px; margin-inline-end: 4px; }
+.auth-field input, .auth-field select { border-color: var(--tint-deep); }
+.auth-field input::placeholder { color: var(--muted); }
+.auth-password { position: relative; }
+.auth-password:has(button:not([hidden])) input { padding-inline-end: 48px; }
+.auth-password input::-ms-reveal { display: none; }
+.auth-password button { position: absolute; inset-block: 0; inset-inline-end: 1px; }
+.auth-password button .ui-icon { width: 21px; }
+.auth-message { padding: 8px 12px; border-radius: 10px; overflow-wrap: anywhere; }
+.auth-content .auth-message { margin-block: 10px; }
+.auth-login-footer {
+    margin-top: 20px;
+    padding: 14px;
+    background: color-mix(in srgb, var(--tint) 42%, var(--surface));
+    text-align: center;
+    font-weight: 750;
+}
+.auth-login-footer p { margin-bottom: 5px; }
+.auth-signup-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
+.auth-signup-heading h1 { font-size: clamp(1.2rem, 5.8vw, 1.55rem); font-weight: 850; }
+.auth-panel h2 { background: var(--tint); padding: 8px 12px; border-radius: 17px 17px 0 0; font-size: 1.05rem; }
+.auth-panel h2 .ui-icon { width: 21px; height: 21px; }
+.auth-panel-body { padding: 9px 12px 12px; }
+.auth-setting { display: flex; align-items: center; gap: 8px; min-height: 47px; padding: 4px 11px; background: var(--tint); font-size: .9rem; font-weight: 750; }
+.auth-setting label { flex: 1; }
+.auth-setting .ui-icon { width: 20px; }
+.auth-setting select { min-height: 40px; border: 0; background: transparent; color: var(--ink); padding-inline: 6px; }
+.auth-connections summary { border-radius: 17px; }
+.auth-connections[open] summary { border-radius: 17px 17px 0 0; }
+.auth-connections[open] summary > .ui-icon:last-child { transform: rotate(90deg); }
+.auth-connections summary span { flex: 1; }
+.auth-connections .muted { font-size: .84rem; }
+.auth-connections a { width: fit-content; }
+.auth-form > .btn { margin-top: 6px; }
+.auth-content .auth-return { margin-top: 14px; text-align: center; font-weight: 750; }
+.auth-recovery-code { padding: 8px 12px; overflow-wrap: anywhere; }
+.auth-recovery-code code { user-select: all; }
+.auth-recovered-name { overflow-wrap: anywhere; }

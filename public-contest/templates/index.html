@@ -1,0 +1,91 @@
+{% extends "dashboard.html" %}
+{% from "_icons.html" import icon %}
+{% set active_tab = 'index' %}
+{% block content %}
+{% if not line_ready %}<p class="notice" role="status">通知先未登録のため、起床に失敗してもLINEには投稿されません。<a href="{{ url_for('groups') }}">LINE通知先を登録</a></p>{% endif %}
+    <h1 class="page-title">黒歴史アラーム</h1>
+    <p class="home-greeting">おやすみ、明日も起きよう。</p>
+
+    <section class="alarm-hero soft-panel" aria-labelledby="next-alarm-title">
+        <h2 class="icon-heading" id="next-alarm-title">{{ icon('alarm') }} 次のアラーム</h2>
+        <p class="alarm-time" id="alarm-time-display">{{ user.alarm_time or '–:–' }}</p>
+        <p class="alarm-day" id="alarm-day" hidden></p>
+        <p class="pill alarm-badge" id="alarm-badge" role="status">{{ '設定済み' if user.is_alarm_active else '未設定' if not user.alarm_time else 'オフ' }}</p>
+    </section>
+
+    <button type="button" class="btn btn-main full-width alarm-edit" id="alarm-time-picker-btn">
+        {{ icon('edit') }} <span id="alarm-edit-label">{{ '時刻を変更' if user.alarm_time else '時刻を設定' }}</span>
+    </button>
+    <div class="alarm-power">
+        <span id="alarm-switch-label">起床アラーム</span>
+        <div class="alarm-power-control">
+            <span id="alarm-switch-state" aria-hidden="true">{{ 'オン' if user.is_alarm_active else 'オフ' }}</span>
+            <button type="button" class="switch" id="alarm-toggle-btn" role="switch" aria-labelledby="alarm-switch-label"
+                    aria-checked="{{ 'true' if user.is_alarm_active else 'false' }}"{% if not user.alarm_time and not user.is_alarm_active %} disabled{% endif %}></button>
+        </div>
+    </div>
+    <p id="alarm-control-error" class="muted" role="status" hidden></p>
+
+    <p class="wake-steps soft-panel">起床確認 → 3分後に二度寝確認</p>
+    <div class="mascot-message">
+        <img data-growth-image src="{{ growth.image }}" alt="{{ growth.name }}" width="116" height="116">
+        <p>おふとんが、<br>きみを呼んでるよ。</p>
+    </div>
+    <section class="today-card soft-panel" aria-labelledby="today-title">
+        <h2 id="today-title">今日の記録</h2>
+        <p class="today-result" id="today-result" aria-live="polite" data-result="{{ today_result or '' }}">
+            <span class="result-mark" id="today-result-icon" aria-hidden="true">{{ '✓' if today_result == 'success' else '×' if today_result == 'failure' else '·' }}</span>
+            <span id="today-result-label">{{ '起床確認 完了' if today_result == 'success' else '起床確認 期限切れ' if today_result == 'failure' else 'まだ記録はありません' }}</span>
+        </p>
+    </section>
+
+    {% include "_time_picker.html" %}
+
+    <dialog id="bedtime-reminder" class="ui-dialog" aria-labelledby="bedtime-reminder-title" aria-describedby="bedtime-reminder-message">
+        <form method="dialog" class="editor-form">
+            <h2 class="icon-heading" id="bedtime-reminder-title">{{ icon('moon') }} 就寝リマインダー</h2>
+            <p id="bedtime-reminder-message">設定した就寝時刻です。スマートフォンを置いて、明日の準備をしましょう。</p>
+            <button class="btn btn-main" type="submit" autofocus>閉じる</button>
+        </form>
+    </dialog>
+
+    <section id="bottom-sheet" class="bottom-sheet" aria-label="起床確認" inert>
+        <div class="bottom-sheet-content">
+            <div id="countdown-area">
+                <p class="countdown-label">起床確認の期限まで</p>
+                <div id="countdown" class="countdown-display">--:--</div>
+            </div>
+            <button id="stop-alarm-btn" class="btn btn-main full-width" type="button">問題に挑戦する</button>
+            <section id="math-challenge" class="math-challenge" hidden aria-labelledby="math-challenge-title">
+                <img class="mascot" data-growth-image src="{{ growth.image }}" alt="{{ growth.name }}" width="110" height="110">
+                <h2 id="math-challenge-title">起床確認の問題</h2>
+                <p class="challenge-instruction">正解すると、3分後の二度寝確認を予約します。</p>
+                <p id="math-question" class="math-question"></p>
+                <form id="math-answer-form" class="editor-form">
+                    <label for="math-answer">答え</label>
+                    <input id="math-answer" type="number" inputmode="numeric" autocomplete="off" required>
+                    <button id="math-submit-btn" type="submit" class="btn btn-main">回答する</button>
+                </form>
+                <p id="math-feedback" class="math-feedback" role="status"></p>
+            </section>
+        </div>
+    </section>
+
+    <dialog id="growth-result" class="ui-dialog growth-dialog" aria-labelledby="growth-result-title">
+        <form method="dialog" class="editor-form">
+            <h2 id="growth-result-title"></h2>
+            <img class="mascot" data-growth-image src="{{ growth.image }}" alt="{{ growth.name }}" width="110" height="110">
+            <p id="growth-result-message"></p>
+            <button class="btn btn-main">閉じる</button>
+        </form>
+    </dialog>
+    <script id="nidoneeru-state" type="application/json">{{ growth | tojson }}</script>
+    <script>
+        window.alarmTime = {{ user.alarm_time | tojson }};
+        window.isAlarmActive = {{ user.is_alarm_active | tojson }};
+        window.bedtimeTime = {{ user.bedtime_time | tojson }};
+        window.isBedtimeActive = {{ user.is_bedtime_active | tojson }};
+    </script>
+    <audio id="snd" src="{{ url_for('static', filename='alarm.wav') }}" loop></audio>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>{% endblock %}
